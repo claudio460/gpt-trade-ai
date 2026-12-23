@@ -1,35 +1,21 @@
-
 import yfinance as yf
 import pandas as pd
 
 def analisar_mercado(simbolo):
-    dados = yf.download(
-        simbolo,
-        period="1mo",
-        interval="1d",
-        progress=False
-    )
+    dados = yf.Ticker(simbolo).history(period="1mo", interval="1d")
 
     if dados.empty:
         print("Não foi possível obter dados.")
         return
 
-    fecho = dados["Close"]
+    fechos = dados["Close"].dropna()
 
-    # Garantir que temos uma única coluna de preços
-    if isinstance(fecho, pd.DataFrame):
-        fecho = fecho.iloc[:, 0]
-
-    fecho = pd.to_numeric(fecho, errors="coerce").dropna()
-
-    if len(fecho) < 7:
-        print("Dados insuficientes para análise.")
+    if len(fechos) < 7:
+        print("Dados insuficientes.")
         return
 
-    media = fecho.rolling(window=7).mean()
-
-    preco = float(fecho.iloc[-1])
-    tendencia = float(media.iloc[-1])
+    preco = float(fechos.iloc[-1])
+    tendencia = float(fechos.tail(7).mean())
 
     print("Mercado:", simbolo)
     print("Preço atual:", preco)
@@ -40,7 +26,6 @@ def analisar_mercado(simbolo):
     elif preco < tendencia:
         print("SINAL: POSSÍVEL VENDA")
     else:
-        print("SINAL: NEUTRO")
-
+        print("SINAL: AGUARDAR")
 
 analisar_mercado("BTC-USD")
