@@ -1,31 +1,39 @@
 import yfinance as yf
-import pandas as pd
+import json
+from datetime import datetime, timezone
 
 def analisar_mercado(simbolo):
     dados = yf.Ticker(simbolo).history(period="1mo", interval="1d")
 
-    if dados.empty:
-        print("Não foi possível obter dados.")
-        return
+    if dados.empty or len(dados) < 7:
+        return {
+            "ativo": simbolo,
+            "sinal": "SEM DADOS",
+            "preco": None
+        }
 
     fechos = dados["Close"].dropna()
-
-    if len(fechos) < 7:
-        print("Dados insuficientes.")
-        return
-
     preco = float(fechos.iloc[-1])
-    tendencia = float(fechos.tail(7).mean())
+    media = float(fechos.tail(7).mean())
 
-    print("Mercado:", simbolo)
-    print("Preço atual:", preco)
-    print("Média dos últimos 7 dias:", tendencia)
-
-    if preco > tendencia:
-        print("SINAL: POSSÍVEL COMPRA")
-    elif preco < tendencia:
-        print("SINAL: POSSÍVEL VENDA")
+    if preco > media:
+        sinal = "POSSÍVEL COMPRA"
+    elif preco < media:
+        sinal = "POSSÍVEL VENDA"
     else:
-        print("SINAL: AGUARDAR")
+        sinal = "AGUARDAR"
 
-analisar_mercado("BTC-USD")
+    return {
+        "ativo": simbolo,
+        "preco": round(preco, 2),
+        "media_7_dias": round(media, 2),
+        "sinal": sinal,
+        "data": datetime.now(timezone.utc).isoformat()
+    }
+
+resultado = analisar_mercado("BTC-USD")
+
+with open("sinais.json", "w", encoding="utf-8") as ficheiro:
+    json.dump(resultado, ficheiro, indent=4, ensure_ascii=False)
+
+print(resultado)
