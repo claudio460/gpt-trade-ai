@@ -1,71 +1,124 @@
-async function atualizarPrecos() {
-  const btc = document.getElementById("btc-price");
-  const eth = document.getElementById("eth-price");
 
+const DEMO_KEY = "gptTradeAIDemoV1";
+const prices = { BTC: null, ETH: null };
+
+function loadDemo() {
   try {
-    const resposta = await fetch(
-      "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true"
+    const saved = JSON.parse(localStorage.getItem(DEMO_KEY));
+    if (saved && saved.holdings) return saved;
+  } catch (e) {}
+
+  return {
+    balance: 10000,
+    holdings: { BTC: 0, ETH: 0 },
+    history: []
+  };
+}
+
+let demo = loadDemo();
+
+function euro(n) {
+  return Number(n).toLocaleString("pt-PT", {
+    style: "currency",
+    currency: "EUR"
+  });
+}
+
+function saveDemo() {
+  localStorage.setItem(DEMO_KEY, JSON.stringify(demo));
+}
+
+function render() {
+  document.getElementById("demo-balance").textContent =
+    euro(demo.balance);
+
+  document.getElementById("demo-holdings").textContent =
+    "BTC: " + demo.holdings.BTC.toFixed(8) +
+    " | ETH: " + demo.holdings.ETH.toFixed(8);
+
+  document.getElementById("demo-history").innerHTML =
+    demo.history.map(x => "<li>" + x + "</li>").join("");
+}
+
+async function atualizarPrecos() {
+  try {
+    const r = await fetch(
+      "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=eur"
     );
 
-    if (!resposta.ok) throw new Error("Erro");
+    if (!r.ok) throw new Error();
 
-    const dados = await resposta.json();
+    const d = await r.json();
 
-    btc.textContent = "$" + dados.bitcoin.usd.toLocaleString("en-US");
-    eth.textContent = "$" + dados.ethereum.usd.toLocaleString("en-US");
+    prices.BTC = Number(d.bitcoin.eur);
+    prices.ETH = Number(d.ethereum.eur);
 
-    document.getElementById("btc-change").textContent =
-      dados.bitcoin.usd_24h_change.toFixed(2) + "% nas últimas 24h";
+    document.getElementById("btc-price").textContent =
+      euro(prices.BTC);
 
-    document.getElementById("eth-change").textContent =
-      dados.ethereum.usd_24h_change.toFixed(2) + "% nas últimas 24h";
-  } catch {
-    btc.textContent = "Indisponível";
-    eth.textContent = "Indisponível";
+    document.getElementById("eth-price").textContent =
+      euro(prices.ETH);
+
+  } catch (e) {
+    document.getElementById("demo-message").textContent =
+      "Não foi possível atualizar os preços.";
   }
 }
 
-async function atualizarSinal() {
-  const signal = document.getElementById("signal");
-  const detail = document.getElementById("signal-detail");
+function operar(tipo) {
+  const ativo = document.getElementById("demo-asset").value;
+  const valor = Number(document.getElementById("demo-amount").value);
+  const preco = prices[ativo];
+  const msg = document.getElementById("demo-message");
 
-  signal.textContent = "A carregar análise...";
-  detail.textContent = "A consultar o robô Python.";
+  if (!preco || !Number.isFinite(valor) || valor <= 0) {
+    msg.textContent = "Preço ou valor inválido.";
+    return;
+  }
 
-  try {
-    const resposta = await fetch(
-      "https://raw.githubusercontent.com/claudio460/gpt-trade-ai/main/sinais.json?t=" + Date.now()
-    );
+  const quantidade = valor / preco;
 
-    if (!resposta.ok) throw new Error("Erro");
-
-    const dados = await resposta.json();
-
-    signal.textContent = dados.sinal || "Sem sinal";
-
-    if (dados.preco == null) {
-      detail.textContent = "Dados insuficientes para análise.";
+  if (tipo === "buy") {
+    if (valor > demo.balance) {
+      msg.textContent = "Saldo virtual insuficiente.";
       return;
     }
 
-    const data = dados.data
-      ? new Date(dados.data).toLocaleString("pt-PT")
-      : "Indisponível";
+    demo.balance -= valor;
+    demo.holdings[ativo] += quantidade;
+    demo.history.unshift("COMPRA DEMO " + ativo + " - " + euro(valor));
 
-    detail.textContent =
-      "Preço: $" + Number(dados.preco).toLocaleString("en-US") +
-      " | Média 7 dias: $" + Number(dados.media_7_dias).toLocaleString("en-US") +
-      " | Atualizado: " + data +
-      ". Indicador simples, não é recomendação financeira.";
+  } else {
+    if (quantidade > demo.holdings[ativo]) {
+      msg.textContent = "Não tens quantidade suficiente para vender.";
+      return;
+    }
 
-  } catch {
-    signal.textContent = "Sinal indisponível";
-    detail.textContent = "Não foi possível carregar o sinal. Tenta novamente.";
+    demo.balance += valor;
+    demo.holdings[ativo] -= quantidade;
+    demo.history.unshift("VENDA DEMO " + ativo + " - " + euro(valor));
   }
+
+  demo.history = demo.history.slice(0, 20);
+  saveDemo();
+  render();
+
+  msg.textContent =
+    "Operação simulada concluída. Sem dinheiro real.";
 }
 
-document.getElementById("refresh").addEventListener("click", atualizarPrecos);
-document.getElementById("analyze").addEventListener("click", atualizarSinal);
+document.getElementById("demo-buy")
+  .addEventListener("click", () => operar("buy"));
 
+document.getElementById("demo-sell")
+  .addEventListener("click", () => operar("sell"));
+
+document.getElementById("refresh")
+  .addEventListener("click", atualizarPrecos);
+
+document.getElementById("analyze")
+  .addEventListener("click", atualizarSinal);
+
+render();
 atualizarPrecos();
 atualizarSinal();
