@@ -1,4 +1,3 @@
-
 const DEMO_KEY = "gptTradeAIDemoV1";
 const prices = { BTC: null, ETH: null };
 
@@ -29,7 +28,7 @@ function saveDemo() {
 }
 
 function render() {
-  document.getElementById("demo-balance").textContent =
+  document.querySelector(".balance .amount").textContent =
     euro(demo.balance);
 
   document.getElementById("demo-holdings").textContent =
@@ -53,15 +52,39 @@ async function atualizarPrecos() {
     prices.BTC = Number(d.bitcoin.eur);
     prices.ETH = Number(d.ethereum.eur);
 
-    document.getElementById("btc-price").textContent =
-      euro(prices.BTC);
-
-    document.getElementById("eth-price").textContent =
-      euro(prices.ETH);
+    document.getElementById("btc-price").textContent = euro(prices.BTC);
+    document.getElementById("eth-price").textContent = euro(prices.ETH);
 
   } catch (e) {
     document.getElementById("demo-message").textContent =
       "Não foi possível atualizar os preços.";
+  }
+}
+
+async function atualizarSinal() {
+  const signal = document.getElementById("signal");
+  const detail = document.getElementById("signal-detail");
+
+  try {
+    const r = await fetch(
+      "https://raw.githubusercontent.com/claudio460/gpt-trade-ai/main/sinais.json?t=" + Date.now()
+    );
+
+    if (!r.ok) throw new Error();
+
+    const d = await r.json();
+    signal.textContent = d.sinal || "Sem sinal";
+
+    detail.textContent = d.preco == null
+      ? "Dados insuficientes para análise."
+      : "Preço: $" + Number(d.preco).toLocaleString("en-US") +
+        " | Média 7 dias: $" +
+        Number(d.media_7_dias).toLocaleString("en-US") +
+        ". Indicador simples, não é recomendação financeira.";
+
+  } catch (e) {
+    signal.textContent = "Sinal indisponível";
+    detail.textContent = "Não foi possível carregar o sinal.";
   }
 }
 
@@ -90,7 +113,7 @@ function operar(tipo) {
 
   } else {
     if (quantidade > demo.holdings[ativo]) {
-      msg.textContent = "Não tens quantidade suficiente para vender.";
+      msg.textContent = "Quantidade insuficiente para vender.";
       return;
     }
 
@@ -103,21 +126,13 @@ function operar(tipo) {
   saveDemo();
   render();
 
-  msg.textContent =
-    "Operação simulada concluída. Sem dinheiro real.";
+  msg.textContent = "Operação simulada concluída. Sem dinheiro real.";
 }
 
-document.getElementById("demo-buy")
-  .addEventListener("click", () => operar("buy"));
-
-document.getElementById("demo-sell")
-  .addEventListener("click", () => operar("sell"));
-
-document.getElementById("refresh")
-  .addEventListener("click", atualizarPrecos);
-
-document.getElementById("analyze")
-  .addEventListener("click", atualizarSinal);
+document.getElementById("demo-buy").addEventListener("click", () => operar("buy"));
+document.getElementById("demo-sell").addEventListener("click", () => operar("sell"));
+document.getElementById("refresh").addEventListener("click", atualizarPrecos);
+document.getElementById("analyze").addEventListener("click", atualizarSinal);
 
 render();
 atualizarPrecos();
