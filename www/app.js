@@ -25,12 +25,47 @@ async function atualizarPrecos() {
   }
 }
 
-document.getElementById("refresh").addEventListener("click", atualizarPrecos);
+async function atualizarSinal() {
+  const signal = document.getElementById("signal");
+  const detail = document.getElementById("signal-detail");
 
-document.getElementById("analyze").addEventListener("click", function () {
-  document.getElementById("signal").textContent = "Modo demonstração";
-  document.getElementById("signal-detail").textContent =
-    "Análise de demonstração. Não é uma recomendação de compra ou venda.";
-});
+  signal.textContent = "A carregar análise...";
+  detail.textContent = "A consultar o robô Python.";
+
+  try {
+    const resposta = await fetch(
+      "https://raw.githubusercontent.com/claudio460/gpt-trade-ai/main/sinais.json?t=" + Date.now()
+    );
+
+    if (!resposta.ok) throw new Error("Erro");
+
+    const dados = await resposta.json();
+
+    signal.textContent = dados.sinal || "Sem sinal";
+
+    if (dados.preco == null) {
+      detail.textContent = "Dados insuficientes para análise.";
+      return;
+    }
+
+    const data = dados.data
+      ? new Date(dados.data).toLocaleString("pt-PT")
+      : "Indisponível";
+
+    detail.textContent =
+      "Preço: $" + Number(dados.preco).toLocaleString("en-US") +
+      " | Média 7 dias: $" + Number(dados.media_7_dias).toLocaleString("en-US") +
+      " | Atualizado: " + data +
+      ". Indicador simples, não é recomendação financeira.";
+
+  } catch {
+    signal.textContent = "Sinal indisponível";
+    detail.textContent = "Não foi possível carregar o sinal. Tenta novamente.";
+  }
+}
+
+document.getElementById("refresh").addEventListener("click", atualizarPrecos);
+document.getElementById("analyze").addEventListener("click", atualizarSinal);
 
 atualizarPrecos();
+atualizarSinal();
