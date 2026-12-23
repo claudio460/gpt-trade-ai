@@ -1,0 +1,9 @@
+{
+  "name": "GPT Trade AI",
+  "short_name": "GPT Trade AI",
+  "description": "Aplicação de análise de criptomoedas",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090f1d",
+  "theme_color": "#090f1d"
+}
