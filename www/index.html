@@ -1,1 +1,98 @@
-www/index.html:
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090f1d">
+  <title>GPT Trade AI</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brandmark">G</div>
+      <div>
+        <strong>GPT Trade AI</strong>
+        <small>O teu painel de trading</small>
+      </div>
+    </div>
+    <span class="status">● MODO DEMO</span>
+  </header>
+
+  <main>
+    <section class="welcome">
+      <p class="eyebrow">PAINEL PRINCIPAL</p>
+      <h1>Olá! 👋</h1>
+      <p>Acompanha o mercado e os sinais do teu robô.</p>
+    </section>
+
+    <section class="balance card">
+      <div class="sectionline">
+        <span>Saldo de demonstração</span>
+        <span class="pill">SIMULAÇÃO</span>
+      </div>
+      <div class="amount">€10.000,00</div>
+      <p class="muted">Saldo fictício — não é dinheiro real.</p>
+    </section>
+
+    <section class="section">
+      <div class="sectionline">
+        <h2>Mercado</h2>
+        <button id="refresh" class="textbutton">Atualizar ↻</button>
+      </div>
+
+      <div class="coin card">
+        <div class="coinleft">
+          <div class="coinicon btc">₿</div>
+          <div><strong>Bitcoin</strong><small>BTC / USD</small></div>
+        </div>
+        <div class="coinright">
+          <strong id="btc-price">A carregar…</strong>
+          <small id="btc-change">Preço de mercado</small>
+        </div>
+      </div>
+
+      <div class="coin card">
+        <div class="coinleft">
+          <div class="coinicon eth">◆</div>
+          <div><strong>Ethereum</strong><small>ETH / USD</small></div>
+        </div>
+        <div class="coinright">
+          <strong id="eth-price">A carregar…</strong>
+          <small id="eth-change">Preço de mercado</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="sectionline">
+        <h2>Robô de análise</h2>
+        <span class="pill">BETA</span>
+      </div>
+      <div class="card signal">
+        <div>
+          <p class="muted">Último sinal BTC</p>
+          <h3 id="signal">À espera de análise</h3>
+          <p class="muted" id="signal-detail">Ainda não ligado ao motor Python.</p>
+        </div>
+        <div class="robot">✦</div>
+      </div>
+      <button class="primary" id="analyze">Executar análise de demonstração</button>
+    </section>
+
+    <section class="section">
+      <div class="sectionline">
+        <h2>Operações</h2>
+        <span class="pill warning">DESATIVADAS</span>
+      </div>
+      <div class="card notice">
+        <strong>Negociação real ainda não ligada</strong>
+        <p>Esta versão não envia ordens à corretora nem movimenta dinheiro.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
