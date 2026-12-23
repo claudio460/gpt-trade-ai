@@ -1,0 +1,141 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #090f1d;
+  color: #ffffff;
+  font-family: Arial, sans-serif;
+  padding-bottom: 30px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px;
+  background: #111b2d;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brandmark {
+  background: #2675ff;
+  padding: 12px;
+  border-radius: 12px;
+  font-weight: bold;
+}
+
+small {
+  display: block;
+  color: #91a0b8;
+  margin-top: 5px;
+}
+
+.status {
+  color: #35d49a;
+  font-size: 11px;
+}
+
+main {
+  padding: 18px;
+}
+
+.welcome {
+  margin: 20px 0;
+}
+
+.eyebrow {
+  color: #3985ff;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+h1 {
+  font-size: 30px;
+  margin-bottom: 5px;
+}
+
+h2 {
+  font-size: 19px;
+}
+
+.card {
+  background: #152238;
+  border: 1px solid #263852;
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 12px;
+}
+
+.balance {
+  background: linear-gradient(135deg, #173b70, #152238);
+}
+
+.sectionline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.amount {
+  font-size: 32px;
+  font-weight: bold;
+  margin: 15px 0;
+}
+
+.pill {
+  background: #214a7e;
+  color: #80b7ff;
+  padding: 6px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+}
+
+.muted {
+  color: #91a0b8;
+  font-size: 13px;
+}
+
+.section {
+  margin-top: 28px;
+}
+
+.coin {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.coin div:last-child {
+  text-align: right;
+}
+
+button {
+  background: #2675ff;
+  color: white;
+  border: 0;
+  padding: 13px 16px;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.signal {
+  border-left: 4px solid #2675ff;
+}
+
+.notice {
+  border-left: 4px solid #e6a23c;
+}
+
+.notice p {
+  color: #aab7ca;
+  font-size: 13px;
+  line-height: 1.5;
+}
